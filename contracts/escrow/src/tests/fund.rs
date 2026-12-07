@@ -195,7 +195,7 @@ fn test_release_funds_successful_flow() {
     let release_signer_address = Address::generate(&env);
     let dispute_resolver_address = Address::generate(&env);
     let _receiver_address = Address::generate(&env);
-    let trustless_work_address = Address::generate(&env);
+    let protocol_fee_address = Address::generate(&env);
 
     let usdc_token = create_usdc_token(&env, &admin);
 
@@ -264,18 +264,18 @@ fn test_release_funds_successful_flow() {
 
     escrow_approver.approve_milestone(&0, &approver_address);
     escrow_approver.approve_milestone(&1, &approver_address);
-    escrow_approver.release_funds(&release_signer_address, &trustless_work_address);
+    escrow_approver.release_funds(&release_signer_address, &protocol_fee_address);
 
     let total_amount = amount as i128;
-    let trustless_work_commission = ((total_amount * 30) / 10000) as i128;
+    let protocol_commission = ((total_amount * 30) / 10000) as i128;
     let platform_commission = (total_amount * platform_fee as i128) / 10000 as i128;
     let receiver_amount =
-        (total_amount - (trustless_work_commission + platform_commission)) as i128;
+        (total_amount - (protocol_commission + platform_commission)) as i128;
 
     assert_eq!(
-        usdc_token.0.balance(&trustless_work_address),
-        trustless_work_commission,
-        "Trustless Work commission amount is incorrect"
+        usdc_token.0.balance(&protocol_fee_address),
+        protocol_commission,
+        "Protocol commission amount is incorrect"
     );
 
     assert_eq!(
@@ -316,7 +316,7 @@ fn test_release_funds_milestones_incomplete() {
     let release_signer_address = Address::generate(&env);
     let dispute_resolver_address = Address::generate(&env);
     let _receiver_address = Address::generate(&env);
-    let trustless_work_address = Address::generate(&env);
+    let protocol_fee_address = Address::generate(&env);
 
     let usdc_token = create_usdc_token(&env, &admin);
 
@@ -383,7 +383,7 @@ fn test_release_funds_milestones_incomplete() {
     escrow_approver.approve_milestone(&0, &approver_address);
     // Try to distribute earnings with incomplete milestones (should fail)
     let result =
-        escrow_approver.try_release_funds(&release_signer_address, &trustless_work_address);
+        escrow_approver.try_release_funds(&release_signer_address, &protocol_fee_address);
     assert!(result.is_err());
 }
 
@@ -400,7 +400,7 @@ fn test_release_funds_same_receiver_as_provider() {
     let dispute_resolver_address = Address::generate(&env);
     // Use service_provider_address as receiver to test same-address case
     let _receiver_address = service_provider_address.clone();
-    let trustless_work_address = Address::generate(&env);
+    let protocol_fee_address = Address::generate(&env);
 
     let usdc_token = create_usdc_token(&env, &admin);
 
@@ -462,18 +462,18 @@ fn test_release_funds_same_receiver_as_provider() {
         .mint(&escrow_approver.address, &(amount as i128));
 
     escrow_approver.approve_milestone(&0, &approver_address);
-    escrow_approver.release_funds(&release_signer_address, &trustless_work_address);
+    escrow_approver.release_funds(&release_signer_address, &protocol_fee_address);
 
     let total_amount = amount as i128;
-    let trustless_work_commission = ((total_amount * 30) / 10000) as i128;
+    let protocol_commission = ((total_amount * 30) / 10000) as i128;
     let platform_commission = (total_amount * platform_fee as i128) / 10000 as i128;
     let service_provider_amount =
-        (total_amount - (trustless_work_commission + platform_commission)) as i128;
+        (total_amount - (protocol_commission + platform_commission)) as i128;
 
     assert_eq!(
-        usdc_token.0.balance(&trustless_work_address),
-        trustless_work_commission,
-        "Trustless Work commission amount is incorrect"
+        usdc_token.0.balance(&protocol_fee_address),
+        protocol_commission,
+        "Protocol commission amount is incorrect"
     );
 
     assert_eq!(
@@ -506,7 +506,7 @@ fn test_release_funds_invalid_receiver_fallback() {
     let platform = Address::generate(&env);
     let release_signer_address = Address::generate(&env);
     let dispute_resolver_address = Address::generate(&env);
-    let trustless_work_address = Address::generate(&env);
+    let protocol_fee_address = Address::generate(&env);
 
     // Create a valid but separate receiver address
     let _receiver_address = Address::generate(&env);
@@ -571,18 +571,18 @@ fn test_release_funds_invalid_receiver_fallback() {
         .mint(&escrow_approver.address, &(amount as i128));
 
     escrow_approver.approve_milestone(&0, &approver_address);
-    escrow_approver.release_funds(&release_signer_address, &trustless_work_address);
+    escrow_approver.release_funds(&release_signer_address, &protocol_fee_address);
 
     let total_amount = amount as i128;
-    let trustless_work_commission = ((total_amount * 30) / 10000) as i128;
+    let protocol_commission = ((total_amount * 30) / 10000) as i128;
     let platform_commission = (total_amount * platform_fee as i128) / 10000 as i128;
     let receiver_amount =
-        (total_amount - (trustless_work_commission + platform_commission)) as i128;
+        (total_amount - (protocol_commission + platform_commission)) as i128;
 
     assert_eq!(
-        usdc_token.0.balance(&trustless_work_address),
-        trustless_work_commission,
-        "Trustless Work commission amount is incorrect"
+        usdc_token.0.balance(&protocol_fee_address),
+        protocol_commission,
+        "Protocol commission amount is incorrect"
     );
 
     assert_eq!(
@@ -623,7 +623,7 @@ fn test_withdraw_remaining_funds_rounding_edge_case() {
     let platform = Address::generate(&env);
     let release_signer = Address::generate(&env);
     let dispute_resolver = Address::generate(&env);
-    let trustless_work_address = Address::generate(&env);
+    let protocol_fee_address = Address::generate(&env);
     let recipient_a = Address::generate(&env);
     let recipient_b = Address::generate(&env);
 
@@ -688,7 +688,7 @@ fn test_withdraw_remaining_funds_rounding_edge_case() {
 
     client.approve_milestone(&0, &approver);
 
-    client.release_funds(&release_signer, &trustless_work_address);
+    client.release_funds(&release_signer, &protocol_fee_address);
 
     // Simulate remaining funds (e.g. from overfunding or rounding leftovers)
     let remaining: i128 = 100_003;
@@ -697,7 +697,7 @@ fn test_withdraw_remaining_funds_rounding_edge_case() {
     let balance_before = usdc_token.0.balance(&client.address);
 
     // Record initial balances
-    let tw_before = usdc_token.0.balance(&trustless_work_address);
+    let protocol_fee_before = usdc_token.0.balance(&protocol_fee_address);
     let platform_before = usdc_token.0.balance(&platform);
     let a_before = usdc_token.0.balance(&recipient_a);
     let b_before = usdc_token.0.balance(&recipient_b);
@@ -709,7 +709,7 @@ fn test_withdraw_remaining_funds_rounding_edge_case() {
 
     let result = client.try_withdraw_remaining_funds(
         &dispute_resolver,
-        &trustless_work_address,
+        &protocol_fee_address,
         &distributions,
     );
     assert!(result.is_ok(), "withdraw_remaining_funds should handle fee rounding correctly");
@@ -719,12 +719,12 @@ fn test_withdraw_remaining_funds_rounding_edge_case() {
     assert!(final_balance >= 0, "Contract balance must be non-negative");
 
     // Verify total outflows from the withdraw operation
-    let tw_delta = usdc_token.0.balance(&trustless_work_address) - tw_before;
+    let protocol_fee_delta = usdc_token.0.balance(&protocol_fee_address) - protocol_fee_before;
     let platform_delta = usdc_token.0.balance(&platform) - platform_before;
     let a_delta = usdc_token.0.balance(&recipient_a) - a_before;
     let b_delta = usdc_token.0.balance(&recipient_b) - b_before;
 
-    let total_withdrawn = tw_delta + platform_delta + a_delta + b_delta;
+    let total_withdrawn = protocol_fee_delta + platform_delta + a_delta + b_delta;
     let balance_used = balance_before - final_balance;
     assert_eq!(
         total_withdrawn, balance_used,

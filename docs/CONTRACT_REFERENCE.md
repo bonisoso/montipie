@@ -1,22 +1,22 @@
 # Soroban Escrow Contract Reference
 
-This document provides a technical reference for the on-chain Soroban escrow contract (located in `contracts/escrow`). It details the contract interface, lifecycle, storage model, roles, events, error codes, and testing procedures.
+This document is the technical reference for the on-chain Soroban escrow contract in `contracts/escrow`. It covers the public interface, lifecycle, storage model, roles, events, errors, and local testing.
 
 ---
 
 ## 1. Contract Overview & Lifecycle
 
-The contract implements a **single-release milestone-based escrow** system. It uses a factory-instance pattern where new escrow contracts can be dynamically deployed and managed.
+The contract implements a **single-release, milestone-based escrow**. It can be used as a standalone deployed contract and also supports factory-style deployment of new escrow instances.
 
-### Escrow Factory vs. Instance
-* **Factory Deployment (`tw_new_single_release_escrow`)**: Deploys a new instance of the contract using `deploy_v2` with a salt and initialization arguments. This allows platforms to dynamically spawn independent escrow instances for each transaction/engagement.
-* **Escrow Instance**: An individual deployed contract configured with its own roles, milestones, and funding status.
+### Deployment pattern
+* **Factory deployment (`deploy_single_release_escrow`)**: Deploys a new escrow contract instance with a salt and constructor/init arguments.
+* **Escrow instance**: A deployed contract that stores one escrow configuration (roles, milestones, amounts, flags, trustline).
 
-### High-Level Lifecycle Diagram
+### High-level lifecycle
 
 ```mermaid
 graph TD
-    Deploy[Deploy Escrow Instance<br>via Factory] --> Init[Initialize Escrow<br>initialize_escrow]
+    Deploy[Deploy Escrow Instance] --> Init[Initialize Escrow<br>initialize_escrow]
     Init --> Fund[Fund Escrow<br>fund_escrow]
     
     %% Standard Flow
@@ -35,10 +35,6 @@ graph TD
     Resolve --> Withdraw[Withdraw Remaining Funds<br>withdraw_remaining_funds]
 ```
 
-### Reference Product Documentation
-* **Escrow Lifecycle**: [Trustless Work Escrow Lifecycle](https://docs.trustlesswork.com/trustless-work/v2-en/introduction/technology-overview/escrow-lifecycle/release-phase)
-* **Roles**: [Roles in Trustless Work](https://docs.trustlesswork.com/trustless-work/v2-en/introduction/technology-overview/roles-in-trustless-work)
-
 ---
 
 ## 2. Public Interface Reference
@@ -47,19 +43,19 @@ All exported functions in `EscrowContract` (`contracts/escrow/src/contract.rs`) 
 
 | Function | Authorized Signer(s) | Preconditions | Emitted Event(s) | REST API / SDK Equivalent |
 | :--- | :--- | :--- | :--- | :--- |
-| `tw_new_single_release_escrow` | `signer` | The contract must not already have an escrow stored. | None (invokes init functions internally) | `/escrow/single-release/v2/deploy` (Factory part) |
-| `initialize_escrow` | None (Typically Deployer) | Must not be already initialized. Flags must be false. Milestones must not be empty and <= 50. Platform fee + 0.3% TW fee must be <= 100%. | `InitEsc` (`tw_init`) | `/escrow/single-release/v2/deploy` (Init part) |
-| `fund_escrow` | `signer` | Escrow is initialized. `amount` > 0. Provided `expected_escrow` matches current stored state exactly. `signer` has enough trustline token balance. | `FundEsc` (`tw_fund`) | `/escrow/single-release/v2/fund` |
-| `release_funds` | `release_signer` | Escrow not already released/resolved. `release_signer` matches stored `roles.release_signer`. Escrow not disputed. All milestones are approved. Contract holds enough tokens. | `DisEsc` (`tw_release`) | `/escrow/single-release/v2/release` |
-| `update_escrow` | `platform` | `platform` matches `roles.platform`. Escrow not disputed. Platform address cannot be changed. Flags in updated properties must be false. See property immutability below. | `ChgEsc` (`tw_update`) | `/escrow/single-release/v2/update` |
-| `get_escrow` | Public Read | Escrow must be initialized. | None | `/escrow/single-release/v2/get` |
+| `deploy_single_release_escrow` | `signer` | The contract must not already have an escrow stored. | None (invokes init functions internally) | - |
+| `initialize_escrow` | None (Typically Deployer) | Must not be already initialized. Flags must be false. Milestones must not be empty and <= 50. Platform fee + 0.3% protocol fee must be <= 100%. | `InitEsc` (`esc_init`) | - |
+| `fund_escrow` | `signer` | Escrow is initialized. `amount` > 0. Provided `expected_escrow` matches current stored state exactly. `signer` has enough trustline token balance. | `FundEsc` (`esc_fund`) | - |
+| `release_funds` | `release_signer` | Escrow not already released/resolved. `release_signer` matches stored `roles.release_signer`. Escrow not disputed. All milestones are approved. Contract holds enough tokens. | `DisEsc` (`esc_release`) | - |
+| `update_escrow` | `platform` | `platform` matches `roles.platform`. Escrow not disputed. Platform address cannot be changed. Flags in updated properties must be false. See property immutability below. | `ChgEsc` (`esc_update`) | - |
+| `get_escrow` | Public Read | Escrow must be initialized. | None | - |
 | `get_escrow_by_contract_id` | Public Read | Target contract exists and supports `get_escrow`. | None | - |
 | `get_multiple_escrow_balances` | Public Read | Input address array length <= 20. | None | - |
-| `extend_contract_ttl` | `platform` | `platform` matches stored `roles.platform`. | `ExtTtlEvt` (`tw_ttl_extend`) | - |
-| `change_milestone_status` | `service_provider` | `service_provider` matches stored `roles.service_provider`. Valid milestone index. Status cannot be empty. | `MilestoneStatusChanged` (`tw_ms_change`) | `/escrow/single-release/v2/milestone/status` |
-| `approve_milestone` | `approver` | `approver` matches stored `roles.approver`. Valid index. Milestone not already approved. Status is not empty. | `MilestoneApproved` (`tw_ms_approve`) | `/escrow/single-release/v2/milestone/approve` |
-| `dispute_escrow` | Any role except Dispute Resolver | `signer` matches one of the roles (approver, provider, platform, release_signer, receiver). Escrow not disputed/resolved. | `EscrowDisputed` (`tw_dispute`) | `/escrow/single-release/v2/dispute` |
-| `resolve_dispute` | `dispute_resolver` | `dispute_resolver` matches `roles.dispute_resolver`. Escrow must be disputed. Distributions length <= 50. Total distribution matches contract balance exactly. All values > 0. | `DisputeResolved` (`tw_disp_resolve`) | `/escrow/single-release/v2/dispute/resolve` |
+| `extend_contract_ttl` | `platform` | `platform` matches stored `roles.platform`. | `ExtTtlEvt` (`esc_ttl_extend`) | - |
+| `change_milestone_status` | `service_provider` | `service_provider` matches stored `roles.service_provider`. Valid milestone index. Status cannot be empty. | `MilestoneStatusChanged` (`esc_ms_status`) | - |
+| `approve_milestone` | `approver` | `approver` matches stored `roles.approver`. Valid index. Milestone not already approved. Status is not empty. | `MilestoneApproved` (`esc_ms_approve`) | - |
+| `dispute_escrow` | Any role except Dispute Resolver | `signer` matches one of the roles (approver, provider, platform, release_signer, receiver). Escrow not disputed/resolved. | `EscrowDisputed` (`esc_dispute`) | - |
+| `resolve_dispute` | `dispute_resolver` | `dispute_resolver` matches `roles.dispute_resolver`. Escrow must be disputed. Distributions length <= 50. Total distribution matches contract balance exactly. All values > 0. | `DisputeResolved` (`esc_disp_resolve`) | - |
 | `withdraw_remaining_funds` | `dispute_resolver` | `dispute_resolver` matches `roles.dispute_resolver`. Escrow is released, resolved, or disputed. Total <= current balance. All amounts > 0. | None | - |
 
 ### Escrow Property Immutability in `update_escrow`
@@ -98,16 +94,16 @@ pub struct Milestone {
 }
 ```
 
-### System Roles
+### Roles
 * **`approver`**: Typically the Client. Has authority to approve milestones.
 * **`service_provider`**: Typically the freelancer/worker performing the task. Submits progress updates and evidence.
-* **`platform`**: The specific platform instance integrating Trustless Work. Receives the platform fee, can modify milestones when contract holds no funds, and can extend contract TTL.
+* **`platform`**: The platform/admin address for this escrow. Receives the platform fee, can modify milestones when contract holds no funds, and can extend contract TTL.
 * **`release_signer`**: An address (often a platform hot wallet or oracle) authorized to sign off and release the earnings once all milestones are approved.
 * **`dispute_resolver`**: The arbiter responsible for resolving disputes. Cannot dispute the escrow themselves.
 * **`receiver`**: The recipient of funds upon release (usually matches the `service_provider`).
 
 ### Fee Calculations & Limits
-* **Trustless Work Fee**: 0.3% (30 BPS) of the total amount.
+* **Protocol Fee**: 0.3% (30 BPS) of the total amount (sent to the `protocol_fee_address` provided on release/dispute resolution).
 * **Platform Fee**: Configurable up to 99% (9900 BPS).
 * **Limit**: The sum of `platform_fee` BPS + 30 BPS must not exceed 100% (10,000 BPS).
 
@@ -172,39 +168,39 @@ The following table lists the error codes defined in `contracts/escrow/src/error
 
 The contract publishes events for on-chain status tracking by indexers and clients:
 
-### `InitEsc` (Topic: `tw_init`, Format: `vec`)
+### `InitEsc` (Topic: `esc_init`, Format: `vec`)
 * Emitted when `initialize_escrow` successfully stores the escrow properties.
 * **Fields**: `escrow: Escrow` (The entire initialized escrow structure).
 
-### `FundEsc` (Topic: `tw_fund`, Format: `vec`)
+### `FundEsc` (Topic: `esc_fund`, Format: `vec`)
 * Emitted when `fund_escrow` transfers the escrow amount to the contract.
 * **Fields**: `signer: Address`, `amount: i128`.
 
-### `DisEsc` (Topic: `tw_release`, Format: `single-value`)
+### `DisEsc` (Topic: `esc_release`, Format: `single-value`)
 * Emitted when `release_funds` transfers payments and fees.
 * **Fields**: `release_signer: Address`.
 
-### `ChgEsc` (Topic: `tw_update`, Format: `vec`)
+### `ChgEsc` (Topic: `esc_update`, Format: `vec`)
 * Emitted when platform updates contract properties.
 * **Fields**: `platform: Address`, `engagement_id: String`, `new_escrow_properties: Escrow`.
 
-### `MilestoneStatusChanged` (Topic: `tw_ms_change`, Format: `vec`)
+### `MilestoneStatusChanged` (Topic: `esc_ms_status`, Format: `vec`)
 * Emitted when a milestone status/evidence is updated by the service provider.
 * **Fields**: `escrow: Escrow`.
 
-### `MilestoneApproved` (Topic: `tw_ms_approve`, Format: `vec`)
+### `MilestoneApproved` (Topic: `esc_ms_approve`, Format: `vec`)
 * Emitted when a milestone approved flag is updated by the approver.
 * **Fields**: `escrow: Escrow`.
 
-### `EscrowDisputed` (Topic: `tw_dispute`, Format: `vec`)
+### `EscrowDisputed` (Topic: `esc_dispute`, Format: `vec`)
 * Emitted when an escrow is disputed by an authorized signer.
 * **Fields**: `escrow: Escrow`.
 
-### `DisputeResolved` (Topic: `tw_disp_resolve`, Format: `vec`)
+### `DisputeResolved` (Topic: `esc_disp_resolve`, Format: `vec`)
 * Emitted when the dispute resolver resolves the dispute.
 * **Fields**: `escrow: Escrow`.
 
-### `ExtTtlEvt` (Topic: `tw_ttl_extend`, Format: `vec`)
+### `ExtTtlEvt` (Topic: `esc_ttl_extend`, Format: `vec`)
 * Emitted when contract persistent storage TTL is extended by the platform.
 * **Fields**: `platform: Address`, `ledgers_to_extend: u32`.
 
@@ -225,7 +221,7 @@ cargo test
 
 ### Test Directory Map (`contracts/escrow/src/tests`)
 * **`helpers.rs`**: Setup utilities for creating mock Soroban test environments, generating mock addresses, and deploying test token instances.
-* **`escrow.rs`**: Verifies factory deployment (`tw_new_single_release_escrow`), initialization (`initialize_escrow`), platform updates (`update_escrow`), and TTL extensions (`extend_contract_ttl`).
+* **`escrow.rs`**: Verifies factory deployment (`deploy_single_release_escrow`), initialization (`initialize_escrow`), platform updates (`update_escrow`), and TTL extensions (`extend_contract_ttl`).
 * **`fund.rs`**: Tests funding validation (`fund_escrow`), release validation (`release_funds`), standard fee calculations, and payouts.
 * **`milestone.rs`**: Validates milestone state changes (`change_milestone_status`) and client approval logic (`approve_milestone`).
 * **`dispute.rs`**: Covers dispute flag transitions (`dispute_escrow`), dispute resolution payouts (`resolve_dispute`), and remaining funds retrieval (`withdraw_remaining_funds`).

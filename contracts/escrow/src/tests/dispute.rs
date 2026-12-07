@@ -16,7 +16,7 @@ fn test_dispute_management() {
     let platform = Address::generate(&env);
     let release_signer_address = Address::generate(&env);
     let dispute_resolver_address = Address::generate(&env);
-    let trustless_work_address = Address::generate(&env);
+    let protocol_fee_address = Address::generate(&env);
 
     let usdc_token = create_usdc_token(&env, &admin);
 
@@ -82,7 +82,7 @@ fn test_dispute_management() {
     usdc_token.1.mint(&approver_address, &(amount as i128));
     // Test block on distributing earnings during dispute
     let result =
-        escrow_approver.try_release_funds(&release_signer_address, &trustless_work_address);
+        escrow_approver.try_release_funds(&release_signer_address, &protocol_fee_address);
     assert!(result.is_err());
 
     let _ = escrow_approver.try_dispute_escrow(&approver_address);
@@ -102,7 +102,7 @@ fn test_dispute_resolution_process() {
     let platform = Address::generate(&env);
     let release_signer_address = Address::generate(&env);
     let dispute_resolver_address = Address::generate(&env);
-    let trustless_work_address = Address::generate(&env);
+    let protocol_fee_address = Address::generate(&env);
 
     let usdc_token = create_usdc_token(&env, &admin);
 
@@ -174,7 +174,7 @@ fn test_dispute_resolution_process() {
     wrong_dist.set(service_provider_address.clone(), 50_000_000);
     let result = escrow_approver.try_resolve_dispute(
         &approver_address,
-        &trustless_work_address,
+        &protocol_fee_address,
         &wrong_dist,
     );
     assert!(result.is_err());
@@ -190,7 +190,7 @@ fn test_dispute_resolution_process() {
     );
     let incorrect_dispute_resolution_result = escrow_approver.try_resolve_dispute(
         &dispute_resolver_address,
-        &trustless_work_address,
+        &protocol_fee_address,
         &incorrect_dist,
     );
 
@@ -199,7 +199,7 @@ fn test_dispute_resolution_process() {
     let empty_dist = Map::new(&env);
     let dispute_resolution_with_incorrect_funds = escrow_approver.try_resolve_dispute(
         &dispute_resolver_address,
-        &trustless_work_address,
+        &protocol_fee_address,
         &empty_dist,
     );
 
@@ -211,7 +211,7 @@ fn test_dispute_resolution_process() {
     let mut ok_dist = Map::new(&env);
     ok_dist.set(approver_address.clone(), approver_funds);
     ok_dist.set(service_provider_address.clone(), receiver_funds);
-    escrow_approver.resolve_dispute(&dispute_resolver_address, &trustless_work_address, &ok_dist);
+    escrow_approver.resolve_dispute(&dispute_resolver_address, &protocol_fee_address, &ok_dist);
 
     // Verify dispute was resolved
     let escrow_after_resolution = escrow_approver.get_escrow();
@@ -219,9 +219,9 @@ fn test_dispute_resolution_process() {
     assert!(escrow_after_resolution.flags.resolved);
 
     let total_amount = amount as i128;
-    let trustless_work_commission = ((total_amount * 30) / 10000) as i128;
+    let protocol_commission = ((total_amount * 30) / 10000) as i128;
     let platform_commission = (total_amount * platform_fee as i128) / 10000 as i128;
-    let remaining_amount = total_amount - (trustless_work_commission + platform_commission);
+    let remaining_amount = total_amount - (protocol_commission + platform_commission);
 
     let platform_amount = platform_commission;
     let service_provider_amount = (remaining_amount * receiver_funds) / total_amount;
@@ -229,9 +229,9 @@ fn test_dispute_resolution_process() {
 
     // Check balances
     assert_eq!(
-        usdc_token.0.balance(&trustless_work_address),
-        trustless_work_commission,
-        "Trustless Work commission amount is incorrect"
+        usdc_token.0.balance(&protocol_fee_address),
+        protocol_commission,
+        "Protocol commission amount is incorrect"
     );
 
     assert_eq!(
@@ -342,7 +342,7 @@ fn test_resolve_dispute_rounding_edge_case() {
     let platform = Address::generate(&env);
     let release_signer = Address::generate(&env);
     let dispute_resolver = Address::generate(&env);
-    let trustless_work_address = Address::generate(&env);
+    let protocol_fee_address = Address::generate(&env);
 
     let usdc_token = create_usdc_token(&env, &admin);
 
@@ -412,7 +412,7 @@ fn test_resolve_dispute_rounding_edge_case() {
     // This must NOT revert (old code would fail here due to insufficient balance)
     let result = client.try_resolve_dispute(
         &dispute_resolver,
-        &trustless_work_address,
+        &protocol_fee_address,
         &distributions,
     );
     assert!(result.is_ok(), "resolve_dispute should handle fee rounding correctly");
@@ -422,12 +422,12 @@ fn test_resolve_dispute_rounding_edge_case() {
     assert!(final_balance >= 0, "Contract balance must be non-negative");
 
     // Verify the total outflows equal exactly the initial balance
-    let tw_balance = usdc_token.0.balance(&trustless_work_address);
+    let protocol_fee_balance = usdc_token.0.balance(&protocol_fee_address);
     let platform_balance = usdc_token.0.balance(&platform);
     let approver_balance = usdc_token.0.balance(&approver);
     let sp_balance = usdc_token.0.balance(&service_provider);
 
-    let total_outflow = tw_balance + platform_balance + approver_balance + sp_balance;
+    let total_outflow = protocol_fee_balance + platform_balance + approver_balance + sp_balance;
     assert_eq!(
         total_outflow + final_balance,
         total,

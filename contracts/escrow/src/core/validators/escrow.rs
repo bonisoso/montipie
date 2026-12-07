@@ -49,8 +49,8 @@ pub fn validate_escrow_conditions(
     if new_escrow.platform_fee > max_bps_percentage {
         return Err(ContractError::PlatformFeeTooHigh);
     }
-    const TRUSTLESS_WORK_FEE_BPS: u32 = 30;
-    if (new_escrow.platform_fee as u32) + TRUSTLESS_WORK_FEE_BPS > 10_000 {
+    const PROTOCOL_FEE_BPS: u32 = 30;
+    if (new_escrow.platform_fee as u32) + PROTOCOL_FEE_BPS > 10_000 {
         return Err(ContractError::PlatformFeeTooHigh);
     }
     if new_escrow.amount <= 0 {

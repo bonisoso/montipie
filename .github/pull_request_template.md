@@ -1,46 +1,24 @@
-<p align="center"> <img src="https://github.com/user-attachments/assets/5b182044-dceb-41f5-acf0-da22dea7c98a" alt="CLR-S (2)"> </p>
+# Pull Request
 
-# Pull Request | Trustless Work
+## Summary
+<!-- What does this PR change and why? -->
 
-## 1. Issue Link
+## Related issue
+<!-- Link the issue this PR closes or relates to -->
+- Closes #
 
-<!-- Provide the link to the related issue here -->
+## Changes
+<!-- List the key changes -->
+- 
+- 
 
-- Closes #(issue number)
+## Testing
+<!-- How did you verify this works? Include commands/output when relevant -->
+- [ ] `cargo test`
+- [ ] `stellar contract build` (if contract/build changes were made)
 
----
+## Evidence / screenshots (if applicable)
+<!-- Add logs, screenshots, or a short video/GIF for UI or workflow changes -->
 
-## 2. Brief Description of the Issue
-
-<!-- Give a concise description of the issue to give context to reviewers. What problem does it solve? -->
-
----
-
-## 3. Changes Made
-
-<!-- Describe the main changes and enhancements made to address the issue. List the modifications clearly and concisely. -->
-
-- Change 1
-- Change 2
-- Change 3
-
----
-
-## 4. Evidence After Solution
-
-<!-- Record a video using Loom showing the corrected behavior after the solution. Provide a link to the Loom video here. Or you can provide another type of evidence, but it should be very clear -->
-
-[Loom Video - After Solution](LINK_TO_VIDEO_AFTER)
-
----
-
-## 5. Important Notes
-
-<!-- Any other relevant information that reviewers should be aware of, such as potential impacts, related issues, dependencies, or additional setup instructions. -->
-
-- Note 1
-- Note 2
-- Note 3
-
-
-# If you don't use this template, you'd be ignored
+## Notes
+<!-- Breaking changes, migration notes, follow-ups, or reviewer context -->

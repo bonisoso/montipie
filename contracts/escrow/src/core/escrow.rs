@@ -48,7 +48,7 @@ impl EscrowManager {
     pub fn release_funds(
         e: &Env,
         release_signer: &Address,
-        trustless_work_address: &Address,
+        protocol_fee_address: &Address,
     ) -> Result<(), ContractError> {
         let mut escrow = Self::get_escrow(e)?;
         validate_release_conditions(&escrow, release_signer)?;
@@ -71,11 +71,11 @@ impl EscrowManager {
         let fee_result =
             FeeCalculator::calculate_standard_fees(escrow.amount, escrow.platform_fee)?;
 
-        if fee_result.trustless_work_fee > 0 {
+        if fee_result.protocol_fee > 0 {
             token_client.transfer(
                 &contract_address,
-                trustless_work_address,
-                &fee_result.trustless_work_fee,
+                protocol_fee_address,
+                &fee_result.protocol_fee,
             );
         }
 

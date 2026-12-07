@@ -21,7 +21,7 @@ impl DisputeManager {
     pub fn withdraw_remaining_funds(
         e: &Env,
         dispute_resolver: Address,
-        trustless_work_address: Address,
+        protocol_fee_address: Address,
         distributions: Map<Address, i128>,
     ) -> Result<Escrow, ContractError> {
         let escrow = EscrowManager::get_escrow(e)?;
@@ -60,7 +60,7 @@ impl DisputeManager {
             e,
             &token_client,
             &contract_address,
-            &trustless_work_address,
+            &protocol_fee_address,
             &escrow.roles.platform,
             &fee_result,
             &distributions,
@@ -78,7 +78,7 @@ impl DisputeManager {
     pub fn resolve_dispute(
         e: &Env,
         dispute_resolver: Address,
-        trustless_work_address: Address,
+        protocol_fee_address: Address,
         distributions: Map<Address, i128>,
     ) -> Result<Escrow, ContractError> {
         let mut escrow = EscrowManager::get_escrow(e)?;
@@ -111,7 +111,7 @@ impl DisputeManager {
             e,
             &token_client,
             &contract_address,
-            &trustless_work_address,
+            &protocol_fee_address,
             &escrow.roles.platform,
             &fee_result,
             &distributions,

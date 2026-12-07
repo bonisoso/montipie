@@ -1,75 +1,52 @@
 # Contributing Guide
 
-## 1. Fork the Repository
+Thanks for your interest in contributing to this project.
 
-- Make sure you have a GitHub account.
-- Visit the repository's page and click the **Fork** button in the top-right corner.
-
----
-
-## 2. Clone the Fork
-
-- Clone your forked repository to your local machine:
+## 1. Fork and clone
 
 ```bash
 git clone https://github.com/YOUR_USERNAME/REPOSITORY_NAME.git
+cd REPOSITORY_NAME
 ```
 
----
+## 2. Create a branch
 
-## 3. Execute the tests
+Use a clear branch name based on the change type (for example: `feat/...`, `fix/...`, `docs/...`).
 
-- You need to execute the following command to start running the tests:
+```bash
+git checkout -b feat/short-description
+```
+
+See [GIT_GUIDELINE.md](GIT_GUIDELINE.md) for naming conventions.
+
+## 3. Run tests before opening a PR
+
+From the repository root:
 
 ```bash
 cargo test
 ```
 
-- If you have successfully completed the tests you are ready to start contributing. 🚀 
-
----
-
-## 4. Create a New Branch
-
-- Create a new branch according to the guidelines in the following document: [Git Guidelines](GIT_GUIDELINE.md).
-- Make sure to base the branch name on the type of change you're making (e.g., `feat/name-related-issue`, `fix/name-related-issue`).
+If you changed contract behavior, also consider building the WASM:
 
 ```bash
-git checkout -b your-branch-name
+stellar contract build
 ```
 
----
+## 4. Make focused commits
 
-## 5. Make Atomic Commits
+Keep commits small and scoped to one logical change. Follow the commit message conventions in [GIT_GUIDELINE.md](GIT_GUIDELINE.md).
 
-- Create atomic commits following the guidelines outlined here: [Git Guidelines](GIT_GUIDELINE.md).
-- Each commit should represent a small, focused change. Avoid including multiple unrelated changes in a single commit.
+## 5. Open a pull request
 
-```bash
-git add .
-git commit -m "type: description"
-```
+- Open the PR against the main development branch used by this repository.
+- Describe the problem, the solution, and any behavior changes.
+- Include test evidence (command output or screenshots/video when relevant).
+- If the change affects contract behavior, update [docs/CONTRACT_REFERENCE.md](docs/CONTRACT_REFERENCE.md).
 
----
+## 6. Review checklist (recommended)
 
-## 6. Push Your Changes
-
-- Push the changes to your forked repository:
-
-```bash
-git push origin your-branch-name
-```
-
----
-
-## 7. Generate a Pull Request (PR)
-
-- Create a Pull Request (PR) to the **develop** branch of the original repository.
-- Follow the PR template below to submit your PR.
-- **Important:** If you don’t use the provided PR template properly, your PR will be ignored.
-
----
-
-## 8. On-Chain Contract Reference
-
-Before making changes to the smart contract logic, please review the [On-Chain Contract Reference](docs/CONTRACT_REFERENCE.md) to understand the public entrypoints, storage model, roles, error codes, and events.
+- [ ] Tests pass locally (`cargo test`)
+- [ ] Docs updated (if needed)
+- [ ] No unrelated refactors mixed into the PR
+- [ ] Error messages/events/names remain consistent

@@ -17,7 +17,7 @@ pub struct EscrowContract;
 impl EscrowContract {
     pub fn __constructor() {}
 
-    pub fn tw_new_single_release_escrow(
+    pub fn deploy_single_release_escrow(
         env: Env,
         signer: Address,
         wasm_hash: BytesN<32>,
@@ -69,9 +69,9 @@ impl EscrowContract {
     pub fn release_funds(
         e: &Env,
         release_signer: Address,
-        trustless_work_address: Address,
+        protocol_fee_address: Address,
     ) -> Result<(), ContractError> {
-        EscrowManager::release_funds(e, &release_signer, &trustless_work_address)?;
+        EscrowManager::release_funds(e, &release_signer, &protocol_fee_address)?;
         DisEsc { release_signer }.publish(e);
         Ok(())
     }
@@ -183,13 +183,13 @@ impl EscrowContract {
     pub fn resolve_dispute(
         e: Env,
         dispute_resolver: Address,
-        trustless_work_address: Address,
+        protocol_fee_address: Address,
         distributions: Map<Address, i128>,
     ) -> Result<(), ContractError> {
         let escrow = DisputeManager::resolve_dispute(
             &e,
             dispute_resolver,
-            trustless_work_address,
+            protocol_fee_address,
             distributions,
         )?;
         DisputeResolved { escrow }.publish(&e);
@@ -205,13 +205,13 @@ impl EscrowContract {
     pub fn withdraw_remaining_funds(
         e: Env,
         dispute_resolver: Address,
-        trustless_work_address: Address,
+        protocol_fee_address: Address,
         distributions: Map<Address, i128>,
     ) -> Result<(), ContractError> {
         DisputeManager::withdraw_remaining_funds(
             &e,
             dispute_resolver,
-            trustless_work_address,
+            protocol_fee_address,
             distributions,
         )?;
         Ok(())

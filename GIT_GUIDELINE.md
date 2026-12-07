@@ -1,56 +1,60 @@
-# Commit Guidelines | TRUSTLESS WORK
+# Git Guidelines
 
-This guideline aims to establish a clear set of conventions for commit messages in this project. Following these conventions helps maintain a clear and consistent commit history.
+This project uses simple, consistent branch and commit naming to keep history readable.
 
-## Commit and Branches Structure
+## General rules
 
-The message should follow the format:
+- Use lowercase for branch names and commit prefixes.
+- Keep commits focused (one logical change per commit).
+- Prefer clear, descriptive messages.
 
-**NOTE:** ALL THE COMMITS AND BRANCHES SHOULD BE IN LOWERCASE
+## Branch naming
 
-#### Types of Branches
+Format:
 
-- **feat**: New features
-- **fix**: Bug fixes
-- **remove**: Files
-- **docs**: Documentation updates
-- **style**: Style changes
-- **refactor**: Refactoring code
-- **perf**: Performance improvements
-- **test**: Test-related changes
-- **build**: Build system changes
-- **ci**: CI changes
-- **change**: Littles changes
-- **chore**: Other changes
+```text
+<type>/<short-description>
+```
 
-#### Example Branch Names
+Common types:
 
-- `feat/user-registration`
-- `fix/product-price-validation`
-- `docs/readme-update`
-- `style/button-styling`
+- `feat` — new feature
+- `fix` — bug fix
+- `docs` — documentation changes
+- `refactor` — internal code refactor
+- `test` — tests
+- `chore` — maintenance/tooling
+- `perf` — performance improvement
+- `build` — build/dependency changes
+- `ci` — CI changes
 
-### Types of Commits
+Examples:
 
-- `feat`: A new feature
-- `fix`: A bug fix
-- `docs`: Documentation changes
-- `style`: Changes that do not affect the meaning of the code (formatting, etc.)
-- `refactor`: Code changes that neither fix a bug nor add a feature
-- `perf`: Changes that improve performance
-- `test`: Adding missing tests or correcting existing tests
-- `build`: Changes that affect the build system or external dependencies
-- `ci`: Changes to CI configuration files and scripts
-- `chore`: Maintenance changes that do not fall into any of the other categories
+- `feat/dispute-timeout`
+- `fix/milestone-validation`
+- `docs/contract-reference-cleanup`
 
-### Message
+## Commit messages
 
-The message should be clear and descriptive, including the "what" and "why" of the change. It should be concise (less than 72 characters).
+Format:
 
-### Example Commit Messages
+```text
+<type>: <short description>
+```
 
-- `feat: add user registration support`
-- `fix: fix price validation error`
-- `docs: update installation section`
+Examples:
 
-## Thanks for follow the guidelines
+- `feat: add dispute deadline validation`
+- `fix: prevent duplicate milestone approval`
+- `docs: update escrow deployment steps`
+
+## Recommended workflow
+
+```bash
+git checkout -b feat/your-change
+# make changes
+cargo test
+git add .
+git commit -m "feat: describe your change"
+git push origin feat/your-change
+```

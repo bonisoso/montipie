@@ -1,244 +1,138 @@
-<p align="center"> <img src="https://github.com/user-attachments/assets/5b182044-dceb-41f5-acf0-da22dea7c98a" alt="CLR-S (2)"> </p>
+# Stellar Milestone Escrow
 
-# Trustless Work | [API Documentation](https://docs.trustlesswork.com/trustless-work) | [On-Chain Contract Reference](docs/CONTRACT_REFERENCE.md)
-It enables trustless payments via smart contracts, securing funds in escrow until milestones are approved by clients. Stablecoins like USDC are used to ensure stability and ease of use.
+A Soroban smart contract for milestone-based escrow payments on Stellar.  
+This repository is a personalized, standalone version of a single-release escrow contract, adapted for independent use and customization.
 
-# Maintainers | [Telegram](https://t.me/+kmr8tGegxLU0NTA5)
+## What this contract does
 
-<table align="center">
-  <tr>
-    <td align="center">
-      <img src="https://github.com/user-attachments/assets/6b97e15f-9954-47d0-81b5-49f83bed5e4b" alt="Owner 1" width="150" />
-      <br /><br />
-      <strong>Tech Rebel | Product Manager</strong>
-      <br /><br />
-      <a href="https://github.com/techrebelgit" target="_blank">techrebelgit</a>
-      <br />
-      <a href="https://t.me/Tech_Rebel" target="_blank">Telegram</a>
-    </td>
-    <td align="center">
-      <img src="https://github.com/user-attachments/assets/e245e8af-6f6f-4a0a-a37f-df132e9b4986" alt="Owner 2" width="150" />
-      <br /><br />
-      <strong>Joel Vargas | Frontend Developer</strong>
-      <br /><br />
-      <a href="https://github.com/JoelVR17" target="_blank">JoelVR17</a>
-      <br />
-      <a href="https://t.me/joelvr20" target="_blank">Telegram</a>
-    </td>
-    <td align="center">
-      <img src="https://github.com/user-attachments/assets/53d65ea1-007e-40aa-b9b5-e7a10d7bea84" alt="Owner 3" width="150" />
-      <br /><br />
-      <strong>Armando Murillo | Full Stack Developer</strong>
-      <br /><br />
-      <a href="https://github.com/armandocodecr" target="_blank">armandocodecr</a>
-      <br />
-      <a href="https://t.me/armandocode" target="_blank">Telegram</a>
-    </td>
-    <td align="center">
-      <img src="https://github.com/user-attachments/assets/851273f6-2f91-413d-bd2d-d8dc1f3c2d28" alt="Owner 4" width="150" />
-      <br /><br />
-      <strong>Caleb Loría | Smart Contract Developer</strong>
-      <br /><br />
-      <a href="https://github.com/zkCaleb-dev" target="_blank">zkCaleb-dev</a>
-      <br />
-      <a href="https://t.me/zkCaleb_dev" target="_blank">Telegram</a>
-    </td>
-  </tr>
-</table>
+This contract holds funds in escrow and releases them when agreed milestones are completed.
 
-## Contents
+- **Milestone workflow**: track milestone status, evidence, and approval
+- **Role-based control**: separate approver, service provider, platform, release signer, dispute resolver, and receiver roles
+- **Dispute handling**: freeze normal release flow and resolve disputes with explicit distributions
+- **Fee support**: protocol fee (0.3%) plus configurable platform fee
+- **Stellar asset support**: works with Soroban token contracts, including native XLM via its Stellar Asset Contract (SAC)
 
-- [On-Chain Contract Reference](docs/CONTRACT_REFERENCE.md)
-- [Installing Rust](#installing-rust)
-- [Install the Stellar CLI](#install-stellar-cli)
-- [Configuring the CLI for Testnet](#configuring-the-cli-for-testnet)
-- [Configure an idenity](#configure-an-identity)
-- [Deploy project on Testenet](#deploy-project-on-testnet)
+## Project status
 
-## Installing Rust
+This codebase is set up as a personal project base for:
+- learning and extending Soroban escrow logic,
+- deploying a custom escrow contract on Stellar Testnet/Mainnet,
+- integrating escrow flows into your own app or backend.
 
-### Linux, macOS, or Unix-like Systems
+If you plan to use this in production, review the contract logic, fees, roles, and authorization rules for your specific use case.
 
-If you're using macOS, Linux, or any other Unix-like system, the simplest method to install Rust is by using `rustup`. Install it with the following command:
+## Repository layout
 
-```bash
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-```
+- `contracts/escrow/` — Soroban escrow smart contract
+- `docs/CONTRACT_REFERENCE.md` — contract interface, lifecycle, storage, events, and errors
+- `report/evidence-report.md` — sample testnet flow evidence (XLM)
 
-### Windows
+## Quick start
 
-On Windows, download and run `rustup-init.exe`. You can proceed with the default setup by pressing `Enter`.
+### Prerequisites
 
-You can also follow the official Rust guide [here](https://www.rust-lang.org/tools/install).
+- [Rust](https://www.rust-lang.org/tools/install)
+- [Stellar CLI](https://developers.stellar.org/docs/tools/developer-tools/cli/stellar-cli)
 
-### Install the wasm32 target.
-
-After installing Rust, add the `wasm32-unknown-unknown` target:
+### 1) Install Rust target
 
 ```bash
 rustup target add wasm32-unknown-unknown
 ```
 
+### 2) Install Stellar CLI
 
-
-## Install Stellar CLI
-
-There are a few ways to install the [latest released version](https://github.com/stellar/stellar-cli/releases) of Stellar CLI.
-
-The toolset installed with Rust allows you to use the `cargo` command in the terminal to install the Stellar CLI.
-
-### Install with cargo from source:
-
-```sh
+```bash
 cargo install --locked stellar-cli --features opt
 ```
 
-### Install with cargo-binstall:
+Or with Homebrew:
 
-```sh
-cargo install --locked cargo-binstall
-cargo binstall -y stellar-cli
-```
-
-### Install with Homebrew (macOS, Linux):
-
-```sh
+```bash
 brew install stellar-cli
 ```
 
+### 3) Configure Testnet
 
-
-## Configuring the CLI for Testnet
-
-Stellar has a test network called Testnet that you can use to deploy  and test your smart contracts. It's a live network, but it's not the  same as the Stellar public network. It's a separate network that is used for development and testing, so you can't use it for production apps.  But it's a great place to test your contracts before you deploy them to  the public network.
-
-To configure your CLI to interact with Testnet, run the following command:
-
-### macOS/Linux
-
-```sh
+```bash
 stellar network add \
   --global testnet \
   --rpc-url https://soroban-testnet.stellar.org:443 \
   --network-passphrase "Test SDF Network ; September 2015"
 ```
 
-### Windows (PowerShell)
+### 4) Create a local identity
 
-```sh
-stellar network add `
-  --global testnet `
-  --rpc-url https://soroban-testnet.stellar.org:443 `
-  --network-passphrase "Test SDF Network ; September 2015"
-```
-
-Note the `--global` flag. This creates a file in your home folder's `~/.config/soroban/network/testnet.toml` with the settings you specified. This means that you can use the `--network testnet` flag in any Stellar CLI command to use this network from any directory or filepath on your system.
-
-If you want project-specific network configurations, you can omit the `--global` flag, and the networks will be added to your working directory's `.soroban/network` folder instead.
-
-###  Configure an Identity
-
-When you deploy a smart contract to a network, you need to specify an identity that will be used to sign the transactions.
-
-Let's configure an identity called `alice`. You can use any name you want, but it might be nice to have some named identities that you can use for testing, such as [`alice`, `bob`, and `carol`](https://en.wikipedia.org/wiki/Alice_and_Bob). 
-
-```sh
+```bash
 stellar keys generate --global alice --network testnet
-```
-
-You can see the public key of `alice` with:
-
-```sh
 stellar keys address alice
 ```
 
-You can use this [link](https://stellar.expert/explorer/testnet) to verify the identity you create for the testnet.
+You can fund/inspect testnet accounts via [Stellar Expert (Testnet)](https://stellar.expert/explorer/testnet).
 
+## Build and test
 
+Run tests from the repository root:
 
-## Deploy Project on Testnet
+```bash
+cargo test
+```
 
-
-
-### Build contract
-
-Once you have fully set up the contract in your local environment, installed all the necessary tools, and properly configured your user for the testnet, you will be ready to perform the initial deployment to the Testnet and run tests directly on the contract.
-
-The first step is to compile the contract and generate the `.wasm` file, which can be done using the following command:
+Build the contract (WASM):
 
 ```bash
 stellar contract build
 ```
 
-### Install contract
+The compiled contract will be under `target/wasm32-unknown-unknown/release/`.
 
-Before deploying the contract, you must first install it. This means uploading a version of your code to the Stellar network, which you can later use for deployment.
+## Deploy (Testnet)
 
-When you execute the following command with the parameters specific to your local environment, it will return a hash. You will need to save this hash, as it will be required in the next step.
-
-### macOS/Linux
-
-```bash
-stellar contract install \
-   --network <network> \
-   --source <source_account> \
-   --wasm <path_to_wasm_file>
-```
-
-### Windows (PowerShell)
-
-```bash
-stellar contract install `
-   --network <network> `
-   --source <source_account> `
-   --wasm <path_to_wasm_file>
-```
-
-Where:
-
-- `<network>` is the name of the network you are working on (e.g., testnet).
-- `<source_account>` is the account from which the installation will be made (you need to provide your own account).
-- `<path_to_wasm_file>` is the path to the `.wasm` file generated when compiling the contract."
-
-Response:
-
-```
-d36cd70c3b9c999e172ecc4648e616d9a49fd5dbbae8c28bef0b90bbb32fc762
-```
-
-
-
-### Deploy contract
-
-Finally, to deploy the contract, you will need to use the output from the previous command as the input parameter for this command.
-
-Once you execute this command, you will receive another hash, which will be the contract ID. With this ID, you can query platforms such as https://stellar.expert/explorer/testnet and continuously monitor the interactions made with the deployed contract.
-
-### macOS/Linux
+Deploy the built WASM:
 
 ```bash
 stellar contract deploy \
-   --wasm-hash <wasm_hash> \
-   --source <source_account> \
-   --network <network>
+  --wasm target/wasm32-unknown-unknown/release/escrow.wasm \
+  --source alice \
+  --network testnet
 ```
 
-### Windows (PowerShell)
+After deployment, invoke contract methods using the Stellar CLI or your application SDK.
 
-```bash
-stellar contract deploy `
-   --wasm-hash <wasm_hash> `
-   --source <source_account> `
-   --network <network>
-```
+## Core contract interface
 
-Where:
+Main entrypoints (see full reference in [`docs/CONTRACT_REFERENCE.md`](docs/CONTRACT_REFERENCE.md)):
 
-- `<wasm_hash>` is the hash of the `.wasm` file generated during the contract installation.
-- `<source_account>` is the account from which the deployment will be made.
-- `<network>` is the network you are working on (e.g., testnet).
+- `deploy_single_release_escrow(...)` — deploy a new escrow contract instance
+- `initialize_escrow(escrow_properties)` — initialize escrow state
+- `fund_escrow(signer, expected_escrow, amount)` — deposit funds
+- `change_milestone_status(...)` — update milestone status/evidence
+- `approve_milestone(...)` — approve a milestone
+- `release_funds(release_signer, protocol_fee_address)` — release funds when milestones are approved
+- `dispute_escrow(signer)` — open a dispute
+- `resolve_dispute(dispute_resolver, protocol_fee_address, distributions)` — resolve a dispute
+- `withdraw_remaining_funds(...)` — distribute remaining funds after finalization
 
+## Customization ideas
 
-## **Thanks to all the contributors who have made this project possible!**
+- Adjust fee logic in `contracts/escrow/src/modules/fee/`
+- Add or tighten business rules in `contracts/escrow/src/core/validators/`
+- Extend escrow data model in `contracts/escrow/src/storage/types.rs`
+- Add new events or integrate indexing in `contracts/escrow/src/events/`
+- Rename roles/flows to match your product terminology (keep docs and tests in sync)
 
-[![Contributors](https://contrib.rocks/image?repo=Trustless-Work/Trustless-Work-Smart-Escrow)](https://github.com/Trustless-Work/Trustless-Work-Smart-Escrow/graphs/contributors)
+## Documentation
+
+- [Contract reference](docs/CONTRACT_REFERENCE.md)
+- [Contributor notes](CONTRIBUTORS_GUIDELINE.md)
+- [Git guidelines](GIT_GUIDELINE.md)
+
+## Maintainer
+
+- [@bonisoso](https://github.com/bonisoso)
+
+## Notes
+
+- This project is derived from an open-source Stellar/Soroban escrow implementation and has been repurposed for personal use.
+- Review security, fee destinations, and authorization assumptions before mainnet deployment.

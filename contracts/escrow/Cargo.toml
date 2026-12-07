@@ -1,8 +1,9 @@
 [package]
-name = "escrow"
-version = "0.0.0"
+name = "milestone-escrow"
+version = "0.1.0"
 edition = "2021"
 publish = false
+description = "Milestone-based escrow smart contract for Stellar/Soroban"
 
 [lib]
 crate-type = ["cdylib"]
