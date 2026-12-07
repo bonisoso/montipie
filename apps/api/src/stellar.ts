@@ -39,12 +39,13 @@ export function addressScVal(address: string): xdr.ScVal {
 }
 
 function scMap(entries: Array<[string, xdr.ScVal]>): xdr.ScVal {
-  // Soroban requires map keys to be sorted by their XDR bytes.
-  const sorted = entries
-    .map(([key, val]) => ({ key: xdr.ScVal.scvSymbol(key), val }))
-    .sort((a, b) => Buffer.compare(a.key.toXDR(), b.key.toXDR()));
-
-  return xdr.ScVal.scvMap(sorted.map((entry) => new xdr.ScMapEntry(entry)));
+  // Contract structs are symbol-keyed maps sorted by symbol bytes (alphabetical).
+  const sorted = [...entries].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return xdr.ScVal.scvMap(
+    sorted.map(
+      ([key, val]) => new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol(key), val }),
+    ),
+  );
 }
 
 function rolesToScVal(roles: Roles): xdr.ScVal {
