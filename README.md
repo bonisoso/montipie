@@ -35,7 +35,7 @@ report/evidence-report.md   Sample testnet flow evidence (XLM)
 
 ### Prerequisites
 
-- Node.js `>= 20`
+- Node.js `^20.19` or `>= 22.12`
 - npm `>= 10` (the repo uses npm workspaces)
 - A deployed escrow contract and its contract id (see the contract sections
   below)
