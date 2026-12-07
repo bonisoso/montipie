@@ -1,9 +1,9 @@
 [package]
-name = "milestone-escrow"
+name = "montipie"
 version = "0.1.0"
 edition = "2021"
 publish = false
-description = "Milestone-based escrow smart contract for Stellar/Soroban"
+description = "Montipie — milestone-based escrow smart contract for Stellar/Soroban"
 
 [lib]
 crate-type = ["cdylib"]

@@ -1,6 +1,6 @@
-# Stellar Milestone Escrow
+# Montipie
 
-A Soroban smart contract for milestone-based escrow payments on Stellar.  
+Milestone-based escrow payments on Stellar, powered by a Soroban smart contract.  
 This repository is a personalized, standalone version of a single-release escrow contract, adapted for independent use and customization.
 
 ## What this contract does
@@ -93,7 +93,7 @@ Deploy the built WASM:
 
 ```bash
 stellar contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/escrow.wasm \
+  --wasm target/wasm32-unknown-unknown/release/montipie.wasm \
   --source alice \
   --network testnet
 ```

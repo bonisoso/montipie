@@ -1,6 +1,6 @@
-# Soroban Escrow Contract Reference
+# Montipie Contract Reference
 
-This document is the technical reference for the on-chain Soroban escrow contract in `contracts/escrow`. It covers the public interface, lifecycle, storage model, roles, events, errors, and local testing.
+This document is the technical reference for the Montipie on-chain Soroban escrow contract in `contracts/escrow`. It covers the public interface, lifecycle, storage model, roles, events, errors, and local testing.
 
 ---
 
