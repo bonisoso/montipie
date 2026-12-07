@@ -1,12 +1,21 @@
 # Rust's output directory
 target
 
+# Node / monorepo
+node_modules
+dist
+.env
+.env.local
+.env.*.local
+*.tsbuildinfo
+
 # Local Soroban settings
 .soroban
 Makefile
 
 # Ignore JetBrains IDE settings
 .idea/
+.vscode/
 
 # Ignore Test snapshots, they do not provide value in tracked Version Control
 contracts/escrow/test_snapshots/tests
